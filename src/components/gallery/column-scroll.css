@@ -1,0 +1,511 @@
+/* =========================================================================
+   Alternate Column Scroll — faithful port of Codrops "ColumnScroll"
+   (https://github.com/codrops/ColumnScroll), themed to Orvella.
+   Structural geometry/animation kept identical; colours mapped to the
+   salon palette. All structural classes are scoped under .cs-root.
+   ========================================================================= */
+
+.cs-root {
+  --color-text: var(--text-primary);
+  --color-bg: var(--bg-primary);
+  --color-link: var(--accent-gold);
+  --color-link-hover: var(--text-primary);
+  --color-heading: rgba(var(--accent-gold-rgb), 0.14);
+
+  --ratio: 0.75;
+  --grid-item-height: 32vw;
+  --grid-item-width: calc(var(--grid-item-height) * var(--ratio));
+  --thumb-height: 5vw;
+  --thumb-width: calc(var(--thumb-height) * var(--ratio));
+
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Locomotive scroll wrapper that holds the columns + footer */
+.cs-root .cs-scroll {
+  position: relative;
+  width: 100%;
+}
+
+/* Intro block — scrolls with Locomotive, clears fixed navbar */
+.cs-root .cs-hero {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 6.25rem 1.5rem 2rem;
+  text-align: center;
+}
+
+.cs-root .cs-hero__inner {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.cs-root .cs-hero__inner > div:first-child {
+  justify-content: center;
+}
+
+.cs-root .cs-hero__title {
+  margin-top: 1.75rem;
+}
+
+.cs-root .cs-hero__sub {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Footer scrolls into view at the end of the gallery */
+.cs-root .cs-footer {
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+
+/* Grid Zoom and other sections appended after the columns, before the footer */
+.cs-root .cs-after-columns {
+  position: relative;
+  width: 100%;
+  z-index: 3;
+}
+
+/* body-level utility used by the open/close timeline */
+body.cs-oh {
+  overflow: hidden !important;
+}
+
+/* ---- Big background wordmark that splits when an item opens ---- */
+.cs-root .heading {
+  color: var(--color-heading);
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  margin-top: -5vw;
+  width: 100%;
+  font-size: 12.25vw;
+  z-index: 1;
+  pointer-events: none;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-weight: 300;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform, opacity;
+  transform-origin: 50% 40%;
+}
+
+.cs-root .heading--up {
+  display: none;
+}
+
+.cs-root .heading--down {
+  bottom: 0;
+  top: auto;
+  margin-top: 0;
+  margin-bottom: -6vw;
+  transform-origin: 50% 60%;
+}
+
+/* ---- The three columns ---- */
+.cs-root .columns {
+  width: 100%;
+  position: relative;
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.cs-root .column-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 5vh 0 15vh;
+}
+
+.cs-root .column-wrap--height {
+  height: 100vh;
+  flex-direction: column-reverse;
+}
+
+.cs-root .column {
+  position: relative;
+  display: block;
+  will-change: transform;
+}
+
+body.cs-view-content .cs-root .columns,
+body.cs-view-content .cs-root .column {
+  pointer-events: none !important;
+}
+
+.cs-root .column-wrap--height .column {
+  flex-direction: column-reverse;
+  display: flex;
+}
+
+.cs-root .column__item {
+  margin: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.cs-root .column__item-imgwrap {
+  width: var(--grid-item-width);
+  height: var(--grid-item-height);
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 8vh 1vw 0;
+}
+
+.cs-root .column__item-img {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: 50% 20%;
+  backface-visibility: hidden;
+}
+
+.cs-root .column__item-caption {
+  text-transform: uppercase;
+  padding: 0 3vw;
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+}
+
+.cs-root .column__item-caption span:last-child {
+  color: var(--accent-gold);
+}
+
+/* ---- The expanded content layer ---- */
+.cs-root .content {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 9rem 1fr calc(70vh - var(--thumb-height) - 1.6rem) 1fr;
+  grid-template-columns: 100%;
+  grid-template-areas:
+    "..."
+    "back"
+    "content"
+    "nav";
+}
+
+body.cs-view-content .cs-root .content {
+  pointer-events: auto;
+  opacity: 1;
+  z-index: 2000;
+}
+
+.cs-root .content__item {
+  position: absolute;
+  opacity: 0;
+  height: 0;
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-root .content__item--current {
+  opacity: 1;
+  position: relative;
+  height: 100%;
+}
+
+.cs-root .content__item-title {
+  opacity: 0;
+  grid-area: title;
+  margin: 1rem 0 0 1.5rem;
+  justify-self: center;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 9vh;
+  white-space: nowrap;
+  transform-origin: 50% 80%;
+  will-change: transform, opacity;
+  color: var(--text-primary);
+}
+
+.cs-root .content__item-text {
+  opacity: 0;
+  text-transform: uppercase;
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 0 1.5rem 1.5rem;
+  text-align: right;
+  margin: auto 0 0 auto;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  line-height: 1.7;
+  color: var(--text-secondary, var(--text-primary));
+}
+
+.cs-root .content__item-text::before {
+  content: "";
+  z-index: 1000;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-bg), transparent);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.cs-root .content__item-text span:last-child {
+  display: block;
+  margin-top: 1rem;
+  color: var(--accent-gold);
+}
+
+.cs-root .content__nav {
+  opacity: 0;
+  grid-area: nav;
+  align-self: end;
+  position: relative;
+  overflow: hidden;
+  padding: 0 1rem 1rem;
+  display: flex;
+}
+
+.cs-root .content__nav-wrap {
+  position: relative;
+  display: flex;
+  margin: 0 auto;
+  flex-wrap: wrap;
+  height: calc(var(--thumb-height) + 0.6rem);
+  overflow: hidden;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+.cs-root .content__nav-wrap:hover {
+  cursor: not-allowed;
+}
+
+.cs-root .content__nav-wrap::before,
+.cs-root .content__nav-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  margin-top: -5px;
+  width: 7px;
+  height: 10px;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNyIgaGVpZ2h0PSIxMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNiAwIDEgNWw1IDUiIHN0cm9rZT0iIzAwMCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==");
+}
+
+.cs-root .content__nav-wrap::before {
+  left: 0;
+}
+
+.cs-root .content__nav-wrap::after {
+  right: 0;
+  transform: rotate(180deg);
+}
+
+.cs-root .content__nav-item {
+  flex: none;
+  height: var(--thumb-height);
+  width: var(--thumb-width);
+  margin: 0.3rem;
+  background-size: cover;
+  background-position: 50% 20%;
+  border-radius: 3px;
+  will-change: transform, opacity;
+}
+
+.cs-root .button-back {
+  opacity: 0;
+  stroke: var(--text-primary);
+  z-index: 1000;
+  cursor: pointer;
+  width: 50px;
+  grid-area: back;
+  align-self: start;
+  justify-self: start;
+  margin-left: 1.5rem;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.cs-root .button-back svg {
+  stroke-linecap: round;
+  fill: none;
+}
+
+.cs-root .button-back:hover,
+.cs-root .button-back:focus {
+  outline: none;
+  stroke: var(--accent-gold);
+}
+
+@media screen and (min-width: 53em) {
+  .cs-root {
+    --ratio: 0.95;
+    --grid-item-height: 25vw;
+    --thumb-height: 7vh;
+  }
+
+  .cs-root .cs-hero {
+    padding: 8.5rem 3rem 2.5rem;
+  }
+
+  .cs-root .cs-hero__sub {
+    font-size: 1.125rem;
+    margin-top: 1.5rem;
+  }
+
+  .cs-root .columns {
+    padding: 0 3rem;
+  }
+
+  .cs-root .heading--up {
+    display: block;
+    top: 4.5rem;
+    margin-top: 0;
+  }
+
+  .cs-root .column__item-imgwrap {
+    margin: 5vw 2.75vw 0;
+  }
+
+  .cs-root .column__item-caption {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  body.cs-view-content .cs-root .content {
+    z-index: 10;
+  }
+
+  .cs-root .content {
+    padding: 0;
+    grid-template-rows: 15vh 70vh 1fr;
+    grid-template-columns: 1fr 1fr calc(70vh * var(--ratio)) 1fr 1fr;
+    grid-template-areas:
+      "... ... content content content"
+      "... back content content content"
+      "... nav nav nav ...";
+  }
+
+  .cs-root .content__item {
+    display: grid;
+    grid-template-rows: 15vh 1fr 35%;
+    grid-template-columns: calc(70vh * 0.95) 1fr;
+    grid-template-areas:
+      "title ..."
+      "image text"
+      "image text";
+    text-align: left;
+  }
+
+  .cs-root .content__item-title {
+    margin: 0;
+    align-self: center;
+  }
+
+  .cs-root .content__item-text {
+    padding: 0 0 1vw 1vw;
+    margin: 0;
+    max-width: 24ch;
+    text-align: left;
+  }
+
+  .cs-root .content__item-text::before {
+    display: none;
+  }
+
+  .cs-root .content__item-text span:last-child {
+    display: block;
+    margin-top: 10vh;
+  }
+
+  .cs-root .content__nav {
+    padding: 0 0 1rem 0;
+  }
+
+  .cs-root .button-back {
+    margin-left: 0;
+    margin-right: 5vw;
+    justify-self: end;
+  }
+}
+
+/*! locomotive-scroll v4.1.4 | MIT License | https://github.com/locomotivemtl/locomotive-scroll */
+html.has-scroll-smooth {
+  overflow: hidden;
+}
+
+html.has-scroll-dragging {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.has-scroll-smooth body {
+  overflow: hidden;
+}
+
+.has-scroll-smooth [data-scroll-container] {
+  min-height: 100vh;
+}
+
+.c-scrollbar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 11px;
+  height: 100%;
+  transform-origin: center right;
+  transition: transform 0.3s, opacity 0.3s;
+  opacity: 0;
+}
+
+.c-scrollbar:hover {
+  transform: scaleX(1.45);
+}
+
+.c-scrollbar:hover,
+.has-scroll-scrolling .c-scrollbar,
+.has-scroll-dragging .c-scrollbar {
+  opacity: 1;
+}
+
+.c-scrollbar_thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: var(--accent-gold);
+  opacity: 0.5;
+  width: 7px;
+  border-radius: 10px;
+  margin: 2px;
+  cursor: grab;
+}
+
+.has-scroll-dragging .c-scrollbar_thumb {
+  cursor: grabbing;
+}
