@@ -14,7 +14,7 @@ export function pageHead(data: CmsSnapshot | undefined, page: string, preview: b
     (
       data?.["section/gallery/hero"] as { images: { image: string; title: string }[] } | undefined
     )?.images.filter(
-      (x) => x.image.startsWith("/api/cms/media/") || x.image.startsWith("https://"),
+      (x) => x.image.startsWith("/portfolio/") || x.image.startsWith("/api/cms/media/") || x.image.startsWith("https://"),
     ) || [];
   const image = photos.length ? new URL(photos[0].image, origin).href : undefined;
   const salon = origin + "/#salon";

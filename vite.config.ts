@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => ({
     ...(command === "build"
       ? [
           nitro({
-            preset: "node-server",
+            preset: process.env.VERCEL ? "vercel" : "node-server",
             compressPublicAssets: { gzip: true, brotli: true },
           }),
         ]

@@ -46,6 +46,9 @@ export default {
       if(file) return file;
       const url = new URL(request.url);
       if (url.pathname.startsWith('/api/cms/')) {
+        if (process.env.VERCEL && !process.env.API_INTERNAL_URL) {
+          return Response.json({error: "The CMS is temporarily offline."}, {status: 503});
+        }
         const headers = new Headers(request.headers);
         // Node fetch rewrites Host to the API destination. Preserve the actual
         // browser-facing host for the CMS origin check, ignoring client hints.
