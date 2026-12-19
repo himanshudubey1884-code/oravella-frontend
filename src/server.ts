@@ -53,7 +53,14 @@ export default {
         // Node fetch rewrites Host to the API destination. Preserve the actual
         // browser-facing host for the CMS origin check, ignoring client hints.
         headers.set("x-salon-preview-host", url.host);
-        return fetch(new Request(`${process.env.API_INTERNAL_URL || 'http://127.0.0.1:4000'}${url.pathname}${url.search}`, request), { headers });
+        headers.set("accept-encoding", "identity");
+        const upstream = await fetch(new Request(`${process.env.API_INTERNAL_URL || 'http://127.0.0.1:4000'}${url.pathname}${url.search}`, request), { headers });
+        // Fetch decodes compressed bodies but retains the transport headers.
+        const outgoing = new Headers(upstream.headers);
+        outgoing.delete("content-encoding");
+        outgoing.delete("content-length");
+        outgoing.delete("transfer-encoding");
+        return new Response(upstream.body, {status: upstream.status, headers: outgoing});
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
